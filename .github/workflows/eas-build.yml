@@ -1,9 +1,6 @@
 name: EAS Build (Cloud)
 on:
-  workflow_dispatch: # Позволяет вручную нажать кнопку запуска на странице GitHub Actions
-  push:
-    branches:
-      - main # Автоматически запускается при отправке кода в ветку main, можно изменить или удалить
+  workflow_dispatch:
 
 jobs:
   build:
@@ -16,8 +13,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20 # Рекомендуется использовать LTS-версию
-          cache: 'npm'
+          node-version: 22 # Обновили до актуальной LTS-версии
+          # Убрали cache: 'npm', так как кэш выдавал ошибку 400 в вашем окружении
 
       - name: Setup Expo and EAS
         uses: expo/expo-github-action@v8
@@ -26,7 +23,8 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install dependencies
-        run: npm ci # Если у вас нет package-lock.json, замените на npm install
+        # Принудительно используем npm, игнорируя yarn.lock, если он есть
+        run: npm ci || npm install 
 
       - name: Build on EAS
         run: eas build --platform android --profile preview --non-interactive --no-wait
