@@ -1,0 +1,32 @@
+name: EAS Build (Cloud)
+on:
+  workflow_dispatch: # Позволяет вручную нажать кнопку запуска на странице GitHub Actions
+  push:
+    branches:
+      - main # Автоматически запускается при отправке кода в ветку main, можно изменить или удалить
+
+jobs:
+  build:
+    name: Build Android App
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20 # Рекомендуется использовать LTS-версию
+          cache: 'npm'
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci # Если у вас нет package-lock.json, замените на npm install
+
+      - name: Build on EAS
+        run: eas build --platform android --profile preview --non-interactive --no-wait
