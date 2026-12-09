@@ -26,5 +26,10 @@ jobs:
         # Принудительно используем npm, игнорируя yarn.lock, если он есть
         run: npm ci || npm install 
 
+      - name: Create Expo Project (if not exists)
+        run: eas init --non-interactive --force
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
       - name: Build on EAS
         run: eas build --platform android --profile preview --non-interactive --no-wait
