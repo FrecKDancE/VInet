@@ -10,7 +10,7 @@ export default function HomeScreen() {
       style={[styles.container, { backgroundColor: colors.background }]}
       edges={['left', 'right']}
     >
-      <Text style={[styles.title, { color: colors.text }]}>Главный экран</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Яркий Интернет</Text>
     </SafeAreaView>
   );
 }

@@ -375,15 +375,9 @@ export default function AddWorkModal({
                       <View key={cat.id} style={{ marginTop: 12 }}>
                         <Pressable
                           onPress={() => toggleCategory(cat.id)}
-                          style={[
-                            styles.categoryHeader,
-                            {
-                              backgroundColor: colors.card,
-                              borderColor: colors.tabBarBorder,
-                            },
-                          ]}
+                          style={styles.categoryHeader}
                         >
-                          <Text style={[styles.categoryTitle, { color: colors.text }]}>
+                          <Text style={[styles.categoryTitle, { color: colors.textSecondary }]}>
                             {cat.title}
                           </Text>
                           <Ionicons
@@ -754,12 +748,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
+    paddingHorizontal: 4, // Небольшой отступ слева, чтобы выровнять с текстом работ
     paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
   },
-  categoryTitle: { fontSize: 15, fontWeight: '700' },
+  categoryTitle: { 
+    fontSize: 13, 
+    fontWeight: '700', 
+    textTransform: 'uppercase', // Делаем текст заголовочным
+    letterSpacing: 0.5,
+  },
 
   // Работа
   workRow: {
