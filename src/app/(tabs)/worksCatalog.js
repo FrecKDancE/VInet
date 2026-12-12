@@ -60,3 +60,7 @@ export function getWorkById(id) {
 export function getCategoryById(id) {
   return WORKS_CATEGORIES.find((c) => c.id === id) ?? null;
 }
+
+export default function WorksCatalogDummyScreen() {
+  return null;
+}

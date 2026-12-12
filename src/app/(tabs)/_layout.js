@@ -4,7 +4,13 @@ import { Pressable, View, Switch, StyleSheet, Platform } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 
 function ThemeSwitch() {
-  const { isDark, colors, toggleTheme } = useTheme();
+  const { 
+    isDark, 
+    colors, 
+    toggleTheme, 
+    isLyokhaTheme, 
+    toggleLyokhaTheme 
+  } = useTheme();
 
   return (
     <View
@@ -16,9 +22,10 @@ function ThemeSwitch() {
         },
       ]}
     >
+      {/* --- Стандартная тема --- */}
       <Ionicons
         name={isDark ? 'moon' : 'sunny'}
-        size={18}
+        size={16}
         color={colors.tabActive}
         style={styles.icon}
       />
@@ -26,6 +33,25 @@ function ThemeSwitch() {
         value={isDark}
         onValueChange={toggleTheme}
         trackColor={{ false: '#b0b0b8', true: colors.tabActive }}
+        thumbColor="#ffffff"
+        ios_backgroundColor="#b0b0b8"
+        style={styles.switch}
+      />
+
+      {/* --- Разделитель --- */}
+      <View style={[styles.divider, { backgroundColor: colors.borderStrong }]} />
+
+      {/* --- Тема для Лёхи --- */}
+      <Ionicons
+        name="happy-outline"
+        size={16}
+        color={isLyokhaTheme ? '#ff453a' : colors.textSecondary}
+        style={styles.icon}
+      />
+      <Switch
+        value={isLyokhaTheme}
+        onValueChange={toggleLyokhaTheme}
+        trackColor={{ false: '#b0b0b8', true: '#ff453a' }}
         thumbColor="#ffffff"
         ios_backgroundColor="#b0b0b8"
         style={styles.switch}
@@ -81,7 +107,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 16,
     paddingLeft: 10,
-    paddingRight: 4,
+    paddingRight: 6, // Чуть больше справа, так как добавили второй Switch
     borderRadius: 999,
     borderWidth: 1,
     shadowColor: '#000',
@@ -91,11 +117,16 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   icon: {
-    marginRight: 6,
+    marginRight: 4,
   },
   switch: {
     ...(Platform.OS === 'ios'
-      ? { transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }] }
+      ? { transform: [{ scaleX: 0.75 }, { scaleY: 0.75 }] } // Уменьшили масштаб, чтобы два Switch поместились
       : {}),
+  },
+  divider: {
+    width: 1,
+    height: 20,
+    marginHorizontal: 8,
   },
 });

@@ -95,15 +95,15 @@ export default function AddWorkModal({
 
   const isInCart = (workId) => !!cart[workId];
 
-    const toggleWork = (work) => {
+  const toggleWork = (work) => {
     const full = getWorkById(work.id) ?? work; // с categoryId/categoryTitle
     setCart((prev) => {
-        const next = { ...prev };
-        if (next[work.id]) delete next[work.id];
-        else next[work.id] = { work: full, qty: '1' };
-        return next;
+      const next = { ...prev };
+      if (next[work.id]) delete next[work.id];
+      else next[work.id] = { work: full, qty: '1' };
+      return next;
     });
-    };
+  };
 
   // === Количество ===
   const setQty = (workId, value) => {
@@ -718,7 +718,8 @@ const styles = StyleSheet.create({
   weekText: { fontSize: 12, fontWeight: '600' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   dayCell: {
-    width: `${100 / 7}%`,
+    // ВАЖНО: используем 14.28%, чтобы избежать переноса 7-й колонки из-за округления
+    width: '14.28%', 
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -748,13 +749,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 4, // Небольшой отступ слева, чтобы выровнять с текстом работ
+    paddingHorizontal: 4,
     paddingVertical: 12,
   },
   categoryTitle: { 
     fontSize: 13, 
     fontWeight: '700', 
-    textTransform: 'uppercase', // Делаем текст заголовочным
+    textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
 
@@ -785,7 +786,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: StyleSheet.hairlineWidth,
   },
-    qtyInput: {
+  qtyInput: {
     minWidth: 84,
     height: 36,
     borderRadius: 8,
@@ -798,7 +799,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
     includeFontPadding: false,
-    },
+  },
   qtyUnit: { fontSize: 12, marginRight: 6 },
 
   presetRow: { flexDirection: 'row', gap: 6, marginTop: 8 },

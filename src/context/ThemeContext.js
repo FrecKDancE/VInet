@@ -9,6 +9,9 @@ export function ThemeProvider({ children }) {
   const systemScheme = useColorScheme();
   const [theme, setTheme] = useState(null);
   const [ready, setReady] = useState(false);
+  
+  // Новое состояние для темы Лёхи
+  const [isLyokhaTheme, setIsLyokhaTheme] = useState(false);
 
   useEffect(() => {
     AsyncStorage.getItem('theme')
@@ -18,6 +21,11 @@ export function ThemeProvider({ children }) {
       .finally(() => {
         setReady(true);
       });
+      
+    // Загружаем сохраненную тему Лёхи
+    AsyncStorage.getItem('lyokhaTheme').then((saved) => {
+      if (saved === 'true') setIsLyokhaTheme(true);
+    });
   }, []);
 
   const colorScheme = theme ?? systemScheme ?? 'light';
@@ -33,10 +41,27 @@ export function ThemeProvider({ children }) {
     });
   };
 
+  // Функция для переключения темы Лёхи
+  const toggleLyokhaTheme = async () => {
+    setIsLyokhaTheme((prev) => {
+      const next = !prev;
+      AsyncStorage.setItem('lyokhaTheme', String(next));
+      return next;
+    });
+  };
+
   if (!ready) return null;
 
   return (
-    <ThemeContext.Provider value={{ colorScheme, isDark, colors, toggleTheme, theme }}>
+    <ThemeContext.Provider value={{ 
+      colorScheme, 
+      isDark, 
+      colors, 
+      toggleTheme, 
+      theme,
+      isLyokhaTheme,       // <-- Добавили в контекст
+      toggleLyokhaTheme    // <-- Добавили в контекст
+    }}>
       {children}
     </ThemeContext.Provider>
   );

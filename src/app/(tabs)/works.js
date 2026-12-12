@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, FlatList, LayoutAnimation, Platform, UIManager,
+  View, Text, StyleSheet, Pressable, FlatList, LayoutAnimation,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useSQLiteContext } from 'expo-sqlite'; // <-- Импорт для работы с БД
+import { openSync } from '@op-engineering/op-sqlite'; // <-- Новый импорт
 import { useTheme } from '../../context/ThemeContext';
 import AddWorkModal from './AddWorkModal';
 
@@ -36,9 +36,17 @@ const groupByDate = (items) => {
   return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]));
 };
 
+// Открываем базу с синхронизацией Turso
+// ВАЖНО: Токен и URL должны быть вашими
+const db = openSync({
+  name: 'vinet.db',
+  url: 'libsql://vinet-works-freckdance.aws-us-east-1.turso.io',
+  authToken: 'ВАШ_ТОКЕН_ЗДЕСЬ',
+  syncInterval: 1, // Синхронизация раз в секунду (опционально)
+});
+
 export default function WorksScreen() {
   const { colors } = useTheme();
-  const db = useSQLiteContext(); // <-- Получаем доступ к базе
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth();
   const currentDay = new Date().getDate();
@@ -56,8 +64,9 @@ export default function WorksScreen() {
     async function setupAndLoad() {
       try {
         setLoaded(false);
-        // Создаём таблицу, если её нет
-        await db.execAsync(`
+        console.log('[DB] Инициализация... Создаю таблицу works');
+        
+        await db.execute(`
           CREATE TABLE IF NOT EXISTS works (
             id TEXT PRIMARY KEY,
             workId TEXT,
@@ -72,13 +81,16 @@ export default function WorksScreen() {
             createdAt TEXT
           );
         `);
+        console.log('[DB] Таблица works успешно создана/проверена');
 
-        // Загружаем данные за выбранный год
-        const allRows = await db.getAllAsync(
+        console.log(`[DB] Загружаю данные за ${selectedYear} год...`);
+        const result = await db.execute(
           `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
         );
+        // op-sqlite возвращает результат в result.rows
+        const allRows = result.rows || [];
+        console.log(`[DB] Загружено строк: ${allRows.length}`, allRows);
 
-        // Преобразуем плоский список в структуру { месяц: [работы] }
         const grouped = {};
         allRows.forEach((row) => {
           const monthIndex = new Date(row.date).getMonth();
@@ -87,16 +99,18 @@ export default function WorksScreen() {
         });
 
         setWorksByMonth(grouped);
+        console.log('[DB] Данные сгруппированы по месяцам', grouped);
       } catch (e) {
-        console.warn('Ошибка загрузки из БД:', e);
+        console.warn('[DB ERROR] Ошибка загрузки из БД:', e);
       } finally {
         setLoaded(true);
         setOpenMonths(selectedYear === currentYear ? { [currentMonth]: true } : {});
+        console.log('[DB] Инициализация завершена, loaded=true');
       }
     }
 
     setupAndLoad();
-  }, [db, selectedYear, currentYear, currentMonth]);
+  }, [selectedYear, currentYear, currentMonth]);
 
   // === Год ===
   const canGoPrev = selectedYear > MIN_YEAR;
@@ -122,16 +136,18 @@ export default function WorksScreen() {
 
   // === Сохранение из модалки ===
   const handleAddWork = async ({ month, dateIso, items }) => {
+    console.log('[SAVE] handleAddWork вызван', { month, dateIso, itemsCount: items?.length });
     if (!items || items.length === 0) return;
 
     try {
       const stamp = Date.now();
       const created = new Date().toISOString();
 
-      // Записываем каждую работу в базу
       for (const [i, it] of items.entries()) {
         const work = it.work;
-        await db.runAsync(
+        console.log(`[SAVE] Вставляю работу ${i + 1}/${items.length}:`, work.title, it.qty, it.unit);
+        
+        await db.execute(
           `INSERT INTO works (id, workId, title, unit, price, qty, total, date, categoryId, categoryTitle, createdAt)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
@@ -142,11 +158,15 @@ export default function WorksScreen() {
           ]
         );
       }
+      console.log('[SAVE] Все работы успешно вставлены');
 
-      // Перезагружаем данные за этот год
-      const allRows = await db.getAllAsync(
+      console.log('[SAVE] Перезагружаю данные после сохранения...');
+      const result = await db.execute(
         `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
       );
+      const allRows = result.rows || [];
+      console.log(`[SAVE] После сохранения в БД строк: ${allRows.length}`);
+
       const grouped = {};
       allRows.forEach((row) => {
         const monthIndex = new Date(row.date).getMonth();
@@ -156,21 +176,26 @@ export default function WorksScreen() {
       setWorksByMonth(grouped);
       setOpenMonths((prev) => ({ ...prev, [month]: true }));
       setModalVisible(false);
+      console.log('[SAVE] Состояние обновлено, модалка закрыта');
 
     } catch (e) {
-      console.error('Ошибка сохранения:', e);
+      console.error('[SAVE ERROR] Ошибка сохранения:', e);
     }
   };
 
   // === Удаление работы ===
   const removeWork = async (id) => {
+    console.log('[DELETE] Попытка удалить работу с id:', id);
     try {
-      await db.runAsync('DELETE FROM works WHERE id = ?', [id]);
+      await db.execute('DELETE FROM works WHERE id = ?', [id]);
+      console.log('[DELETE] Работа удалена из БД');
       
-      // Перезагружаем данные
-      const allRows = await db.getAllAsync(
+      const result = await db.execute(
         `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
       );
+      const allRows = result.rows || [];
+      console.log(`[DELETE] После удаления в БД осталось строк: ${allRows.length}`);
+      
       const grouped = {};
       allRows.forEach((row) => {
         const monthIndex = new Date(row.date).getMonth();
@@ -179,7 +204,7 @@ export default function WorksScreen() {
       });
       setWorksByMonth(grouped);
     } catch (e) {
-      console.error('Ошибка удаления:', e);
+      console.error('[DELETE ERROR] Ошибка удаления:', e);
     }
   };
 
@@ -332,7 +357,6 @@ export default function WorksScreen() {
 }
 
 const styles = StyleSheet.create({
-  // ... Стили остаются точно такими же, как в вашем предыдущем файле ...
   container: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   yearBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingTop: 8, paddingBottom: 12 },
