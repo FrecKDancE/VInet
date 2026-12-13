@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, FlatList, LayoutAnimation,
+  View, Text, StyleSheet, Pressable, FlatList, LayoutAnimation, ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { openSync } from '@op-engineering/op-sqlite'; // <-- Новый импорт
 import { useTheme } from '../../context/ThemeContext';
 import AddWorkModal from './AddWorkModal';
 
@@ -18,6 +17,11 @@ const MONTHS_SHORT = [
 ];
 
 const MIN_YEAR = 2026;
+
+// ⚠️ УКАЖИТЕ ЗДЕСЬ ВАШ АДРЕС
+// Для телефона (через интернет): 'http://myvinet.ddns.net:3000'
+// Для теста в эмуляторе: 'http://192.168.50.41:3000'
+const SERVER_URL = 'http://myvinet.ddns.net:3000'; 
 
 const formatMoney = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
 const formatDateLabel = (iso) => {
@@ -36,15 +40,6 @@ const groupByDate = (items) => {
   return Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0]));
 };
 
-// Открываем базу с синхронизацией Turso
-// ВАЖНО: Токен и URL должны быть вашими
-const db = openSync({
-  name: 'vinet.db',
-  url: 'libsql://vinet-works-freckdance.aws-us-east-1.turso.io',
-  authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTcxMDM4NDAsImlkIjoiMDFhMjZiYmItNjkwMS03Y2QxLWI5NTItZjY4ZmFkOTAzYjQ4Iiwia2lkIjoiNEtadENGSXozVjFHbGdLdnhIcFA0Q25yOWhDbmZZck10YWZuN25kZ3NBRSIsInJpZCI6ImM2MjkwODUwLTFiOTktNDg5ZC1iNTk5LTQxODEwZjQxMWFmZiJ9.AhYvKXmN9FOwXZITmiwKU128FMPl3qdevLMnGYEvGo6ngWuiIbvqNJS-QoZ3a-lWg6ywXbSgLio0Xhhn4y7wDA',
-  syncInterval: 1, // Синхронизация раз в секунду (опционально)
-});
-
 export default function WorksScreen() {
   const { colors } = useTheme();
   const currentYear = new Date().getFullYear();
@@ -59,58 +54,60 @@ export default function WorksScreen() {
   const [openMonths, setOpenMonths] = useState(() => ({ [currentMonth]: true }));
   const [modalVisible, setModalVisible] = useState(false);
 
-  // === Инициализация базы и загрузка данных ===
+  // === ЗАГРУЗКА ДАННЫХ С СЕРВЕРА ===
   useEffect(() => {
-    async function setupAndLoad() {
+    let cancelled = false;
+    setLoaded(false);
+
+    (async () => {
       try {
-        setLoaded(false);
-        console.log('[DB] Инициализация... Создаю таблицу works');
+        console.log(`[API] Загружаю данные за ${selectedYear} год с сервера...`);
+        const response = await fetch(`${SERVER_URL}/api/works/${selectedYear}`);
         
-        await db.execute(`
-          CREATE TABLE IF NOT EXISTS works (
-            id TEXT PRIMARY KEY,
-            workId TEXT,
-            title TEXT,
-            unit TEXT,
-            price REAL,
-            qty REAL,
-            total REAL,
-            date TEXT,
-            categoryId TEXT,
-            categoryTitle TEXT,
-            createdAt TEXT
-          );
-        `);
-        console.log('[DB] Таблица works успешно создана/проверена');
-
-        console.log(`[DB] Загружаю данные за ${selectedYear} год...`);
-        const result = await db.execute(
-          `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
-        );
-        // op-sqlite возвращает результат в result.rows
-        const allRows = result.rows || [];
-        console.log(`[DB] Загружено строк: ${allRows.length}`, allRows);
-
-        const grouped = {};
-        allRows.forEach((row) => {
-          const monthIndex = new Date(row.date).getMonth();
-          if (!grouped[monthIndex]) grouped[monthIndex] = [];
-          grouped[monthIndex].push(row);
-        });
-
-        setWorksByMonth(grouped);
-        console.log('[DB] Данные сгруппированы по месяцам', grouped);
+        if (!response.ok) throw new Error('Ошибка сети');
+        
+        const data = await response.json();
+        if (!cancelled) {
+          setWorksByMonth(data);
+          console.log('[API] Данные загружены:', data);
+        }
       } catch (e) {
-        console.warn('[DB ERROR] Ошибка загрузки из БД:', e);
+        console.warn('[API ERROR] Ошибка загрузки с сервера:', e);
+        // Здесь можно показать Alert, если сервер недоступен
       } finally {
-        setLoaded(true);
-        setOpenMonths(selectedYear === currentYear ? { [currentMonth]: true } : {});
-        console.log('[DB] Инициализация завершена, loaded=true');
+        if (!cancelled) {
+          setLoaded(true);
+          setOpenMonths(selectedYear === currentYear ? { [currentMonth]: true } : {});
+        }
       }
-    }
+    })();
 
-    setupAndLoad();
+    return () => { cancelled = true; };
   }, [selectedYear, currentYear, currentMonth]);
+
+  // === СОХРАНЕНИЕ НА СЕРВЕР ===
+  const saveToServer = useCallback(async (nextData) => {
+    try {
+      console.log('[API] Отправляю данные на сервер...');
+      await fetch(`${SERVER_URL}/api/works/${selectedYear}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextData),
+      });
+      console.log('[API] Данные успешно сохранены на сервере');
+    } catch (e) {
+      console.warn('[API ERROR] Ошибка сохранения на сервер:', e);
+      // Здесь можно показать Alert, что данные не сохранились
+    }
+  }, [selectedYear]);
+
+  const updateWorks = useCallback((updater) => {
+    setWorksByMonth((prev) => {
+      const next = updater(prev);
+      saveToServer(next); // Сохраняем на сервер при каждом изменении
+      return next;
+    });
+  }, [saveToServer]);
 
   // === Год ===
   const canGoPrev = selectedYear > MIN_YEAR;
@@ -135,77 +132,45 @@ export default function WorksScreen() {
   };
 
   // === Сохранение из модалки ===
-  const handleAddWork = async ({ month, dateIso, items }) => {
-    console.log('[SAVE] handleAddWork вызван', { month, dateIso, itemsCount: items?.length });
+  const handleAddWork = ({ month, dateIso, items }) => {
     if (!items || items.length === 0) return;
 
-    try {
+    updateWorks((prev) => {
+      const list = prev[month] ?? [];
       const stamp = Date.now();
       const created = new Date().toISOString();
 
-      for (const [i, it] of items.entries()) {
-        const work = it.work;
-        console.log(`[SAVE] Вставляю работу ${i + 1}/${items.length}:`, work.title, it.qty, it.unit);
-        
-        await db.execute(
-          `INSERT INTO works (id, workId, title, unit, price, qty, total, date, categoryId, categoryTitle, createdAt)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [
-            `${stamp}-${i}-${Math.random().toString(36).slice(2, 7)}`,
-            work.id, work.title, work.unit, work.price,
-            it.qty, it.total, dateIso,
-            work.categoryId, work.categoryTitle, created
-          ]
-        );
-      }
-      console.log('[SAVE] Все работы успешно вставлены');
+      const newItems = items.map((it, i) => ({
+        id: `${stamp}-${i}-${Math.random().toString(36).slice(2, 7)}`,
+        workId: it.work.id,
+        title: it.work.title,
+        unit: it.work.unit,
+        price: it.work.price,
+        qty: it.qty,
+        total: it.total,
+        date: dateIso,
+        categoryId: it.work.categoryId,
+        categoryTitle: it.work.categoryTitle,
+        createdAt: created,
+      }));
 
-      console.log('[SAVE] Перезагружаю данные после сохранения...');
-      const result = await db.execute(
-        `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
-      );
-      const allRows = result.rows || [];
-      console.log(`[SAVE] После сохранения в БД строк: ${allRows.length}`);
+      return { ...prev, [month]: [...newItems, ...list] };
+    });
 
-      const grouped = {};
-      allRows.forEach((row) => {
-        const monthIndex = new Date(row.date).getMonth();
-        if (!grouped[monthIndex]) grouped[monthIndex] = [];
-        grouped[monthIndex].push(row);
-      });
-      setWorksByMonth(grouped);
-      setOpenMonths((prev) => ({ ...prev, [month]: true }));
-      setModalVisible(false);
-      console.log('[SAVE] Состояние обновлено, модалка закрыта');
-
-    } catch (e) {
-      console.error('[SAVE ERROR] Ошибка сохранения:', e);
-    }
+    setOpenMonths((prev) => ({ ...prev, [month]: true }));
+    setModalVisible(false);
   };
 
   // === Удаление работы ===
-  const removeWork = async (id) => {
-    console.log('[DELETE] Попытка удалить работу с id:', id);
-    try {
-      await db.execute('DELETE FROM works WHERE id = ?', [id]);
-      console.log('[DELETE] Работа удалена из БД');
-      
-      const result = await db.execute(
-        `SELECT * FROM works WHERE date LIKE '${selectedYear}-%' ORDER BY date DESC`
-      );
-      const allRows = result.rows || [];
-      console.log(`[DELETE] После удаления в БД осталось строк: ${allRows.length}`);
-      
-      const grouped = {};
-      allRows.forEach((row) => {
-        const monthIndex = new Date(row.date).getMonth();
-        if (!grouped[monthIndex]) grouped[monthIndex] = [];
-        grouped[monthIndex].push(row);
-      });
-      setWorksByMonth(grouped);
-    } catch (e) {
-      console.error('[DELETE ERROR] Ошибка удаления:', e);
-    }
+  const removeWork = (monthIndex, id) => {
+    updateWorks((prev) => {
+      const list = prev[monthIndex] ?? [];
+      const nextList = list.filter((w) => w.id !== id);
+      const next = { ...prev };
+      if (nextList.length === 0) delete next[monthIndex];
+      else next[monthIndex] = nextList;
+      return next;
+    });
   };
 
   // === Вычисляемые списки ===
@@ -278,7 +243,7 @@ export default function WorksScreen() {
                             </Text>
                           </View>
                         </View>
-                        <Pressable onPress={() => removeWork(item.id)} hitSlop={8}>
+                        <Pressable onPress={() => removeWork(monthIndex, item.id)} hitSlop={8}>
                           <Ionicons name="trash-outline" size={18} color="#ff453a" />
                         </Pressable>
                       </View>
@@ -297,30 +262,23 @@ export default function WorksScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['left', 'right', 'bottom']}>
       {/* Год */}
       <View style={styles.yearBar}>
-        <Pressable
-          onPress={goPrevYear}
-          hitSlop={10}
-          disabled={!canGoPrev}
-          style={({ pressed }) => [styles.yearArrow, { opacity: !canGoPrev ? 0.25 : pressed ? 0.5 : 1 }]}
-        >
+        <Pressable onPress={goPrevYear} disabled={!canGoPrev} style={({ pressed }) => [styles.yearArrow, { opacity: !canGoPrev ? 0.25 : pressed ? 0.5 : 1 }]}>
           <Ionicons name="chevron-back" size={22} color={colors.text} />
         </Pressable>
         <View style={styles.yearCenter}>
           <Text style={[styles.yearText, { color: colors.text }]}>{selectedYear}</Text>
           <Text style={[styles.yearSub, { color: colors.textSecondary }]}>Итого за год: {formatMoney(yearTotal)}</Text>
         </View>
-        <Pressable
-          onPress={goNextYear}
-          hitSlop={10}
-          disabled={!canGoNext}
-          style={({ pressed }) => [styles.yearArrow, { opacity: !canGoNext ? 0.25 : pressed ? 0.5 : 1 }]}
-        >
+        <Pressable onPress={goNextYear} disabled={!canGoNext} style={({ pressed }) => [styles.yearArrow, { opacity: !canGoNext ? 0.25 : pressed ? 0.5 : 1 }]}>
           <Ionicons name="chevron-forward" size={22} color={colors.text} />
         </Pressable>
       </View>
 
       {!loaded ? (
-        <View style={styles.loading}><Text style={{ color: colors.textSecondary }}>Загрузка…</Text></View>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" color={colors.tabActive} />
+          <Text style={{ color: colors.textSecondary, marginTop: 10 }}>Загрузка с сервера…</Text>
+        </View>
       ) : (
         <FlatList
           data={monthList}
@@ -335,10 +293,7 @@ export default function WorksScreen() {
       )}
 
       <View style={[styles.bottomBar, { backgroundColor: colors.background, borderTopColor: colors.tabBarBorder }]}>
-        <Pressable
-          onPress={() => setModalVisible(true)}
-          style={({ pressed }) => [styles.addButton, { backgroundColor: colors.tabActive, opacity: pressed ? 0.85 : 1 }]}
-        >
+        <Pressable onPress={() => setModalVisible(true)} style={({ pressed }) => [styles.addButton, { backgroundColor: colors.tabActive, opacity: pressed ? 0.85 : 1 }]}>
           <Ionicons name="add" size={20} color="#ffffff" />
           <Text style={styles.addButtonText}>Добавить работу</Text>
         </Pressable>
@@ -357,6 +312,7 @@ export default function WorksScreen() {
 }
 
 const styles = StyleSheet.create({
+  // ... (стили остаются такими же, как в вашем предыдущем файле) ...
   container: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   yearBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingTop: 8, paddingBottom: 12 },
