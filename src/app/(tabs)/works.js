@@ -41,7 +41,7 @@ const groupByDate = (items) => {
 const db = openSync({
   name: 'vinet.db',
   url: 'libsql://vinet-works-freckdance.aws-us-east-1.turso.io',
-  authToken: 'ВАШ_ТОКЕН_ЗДЕСЬ',
+  authToken: 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTcxMDM4NDAsImlkIjoiMDFhMjZiYmItNjkwMS03Y2QxLWI5NTItZjY4ZmFkOTAzYjQ4Iiwia2lkIjoiNEtadENGSXozVjFHbGdLdnhIcFA0Q25yOWhDbmZZck10YWZuN25kZ3NBRSIsInJpZCI6ImM2MjkwODUwLTFiOTktNDg5ZC1iNTk5LTQxODEwZjQxMWFmZiJ9.AhYvKXmN9FOwXZITmiwKU128FMPl3qdevLMnGYEvGo6ngWuiIbvqNJS-QoZ3a-lWg6ywXbSgLio0Xhhn4y7wDA',
   syncInterval: 1, // Синхронизация раз в секунду (опционально)
 });
 

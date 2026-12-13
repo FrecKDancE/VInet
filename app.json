@@ -23,7 +23,13 @@
     },
     "scheme": "vinet",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-updates",
+        {
+          "useThirdPartySQLitePod": true
+        }
+      ]
     ],
     "extra": {
       "router": {
