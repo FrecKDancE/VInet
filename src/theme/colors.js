@@ -7,13 +7,16 @@ export const colors = {
     textMuted: 'rgba(11,18,32,0.65)',
 
     tabBar: '#ffffff',
-    tabBarBorder: '#e5e5e5',
+    tabBarBorder: '#d1d5db',
     tabActive: '#2f95dc',
 
-    // Мягкие карточки: почти белые, с лёгкой прозрачностью
-    card: '#F8FAFC',
-    cardElevated: '#EEF2F7',
-    borderStrong: '#c7c7cc',
+    brand: '#E11D48',
+    brandSoft: 'rgba(225,29,72,0.12)',
+    brandBorder: 'rgba(225,29,72,0.35)',
+
+    card: 'rgba(255,255,255,0.90)',
+    cardElevated: 'rgba(242,242,247,0.92)',
+    borderStrong: '#1E3A5F',
   },
   dark: {
     background: '#000000',
@@ -23,13 +26,16 @@ export const colors = {
     textMuted: 'rgba(248,250,252,0.65)',
 
     tabBar: '#1c1c1e',
-    tabBarBorder: '#38383a',
+    tabBarBorder: '#4B5563',
     tabActive: '#4da6ff',
 
-    // Мягкие карточки: почти чёрные, но не «в ноль»
-    card: '#161B22',
-    cardElevated: '#1F2630',
-    borderStrong: '#48484a',
+    brand: '#FB7185',
+    brandSoft: 'rgba(251,113,133,0.18)',
+    brandBorder: 'rgba(251,113,133,0.4)',
+
+    card: 'rgba(28,28,30,0.88)',
+    cardElevated: 'rgba(44,44,46,0.92)',
+    borderStrong: '#94A3B8',
   },
 };
 

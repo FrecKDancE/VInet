@@ -1,11 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../../context/ThemeContext';
 import ScreenBackground from '../../components/common/ScreenBackground';
 
-export default function HomeScreen() {
-  const { colors, isLyokhaTheme } = useTheme();
+const LOGO = require('../../../assets/logo.png');
 
+export default function HomeScreen() {
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: 'transparent' }]}
@@ -13,19 +12,11 @@ export default function HomeScreen() {
     >
       <ScreenBackground useLyokhaImage>
         <View style={styles.content}>
-          <Text
-            style={[
-              styles.title,
-              {
-                color: isLyokhaTheme ? '#ffffff' : colors.text,
-                textShadowColor: isLyokhaTheme ? 'rgba(0,0,0,0.75)' : 'transparent',
-                textShadowOffset: { width: 1, height: 1 },
-                textShadowRadius: 4,
-              },
-            ]}
-          >
-            Яркий Интернет
-          </Text>
+          <Image
+            source={LOGO}
+            style={styles.logo}
+            resizeMode="contain"
+          />
         </View>
       </ScreenBackground>
     </SafeAreaView>
@@ -40,5 +31,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 20,
   },
-  title: { fontSize: 24, fontWeight: 'bold' },
+  logo: {
+    width: 260,
+    height: 120,
+  },
 });

@@ -125,7 +125,7 @@ export default function WorksScreen() {
         <View
           style={[
             styles.yearCard,
-            { backgroundColor: colors.card, borderColor: colors.tabBarBorder },
+            { backgroundColor: colors.card, borderColor: colors.borderStrong },
           ]}
         >
           <Pressable
@@ -144,7 +144,7 @@ export default function WorksScreen() {
             <Text style={[styles.yearSub, { color: colors.textSecondary }]}>
               Итого за год
             </Text>
-            <Text style={[styles.yearTotal, { color: colors.tabActive }]}>
+            <Text style={[styles.yearTotal, { color: colors.brand }]}>
               {formatMoney(yearTotal)}
             </Text>
           </View>
@@ -163,7 +163,7 @@ export default function WorksScreen() {
 
         {!loaded ? (
           <View style={styles.loading}>
-            <ActivityIndicator size="large" color={colors.tabActive} />
+            <ActivityIndicator size="large" color={colors.brand} />
             <Text style={{ color: colors.textSecondary, marginTop: 10 }}>
               Загрузка с сервера…
             </Text>
@@ -202,7 +202,7 @@ export default function WorksScreen() {
           style={({ pressed }) => [
             styles.fab,
             {
-              backgroundColor: colors.tabActive,
+              backgroundColor: colors.brand,
               opacity: pressed ? 0.9 : 1,
               transform: [{ scale: pressed ? 0.97 : 1 }],
             },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center',
     marginHorizontal: 16, marginTop: 10, marginBottom: 12,
     paddingVertical: 12, paddingHorizontal: 6,
-    borderRadius: 18, borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 18, borderWidth: 1,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08, shadowRadius: 6, elevation: 2,
   },

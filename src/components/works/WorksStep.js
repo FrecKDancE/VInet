@@ -16,10 +16,7 @@ export default function WorksStep({ collapsed, toggleCategory, isInCart, toggleW
             key={cat.id}
             style={[
               styles.categoryCard,
-              {
-                backgroundColor: colors.card,
-                borderColor: colors.borderStrong,
-              },
+              { backgroundColor: colors.card, borderColor: colors.borderStrong },
             ]}
           >
             <Pressable onPress={() => toggleCategory(cat.id)} style={styles.categoryHeader}>
@@ -44,8 +41,8 @@ export default function WorksStep({ collapsed, toggleCategory, isInCart, toggleW
                       style={[
                         styles.workRow,
                         {
-                          backgroundColor: active ? colors.tabActive : colors.cardElevated,
-                          borderColor: active ? colors.tabActive : colors.tabBarBorder,
+                          backgroundColor: active ? colors.brand : colors.cardElevated,
+                          borderColor: active ? colors.brand : colors.tabBarBorder,
                         },
                       ]}
                     >
@@ -72,7 +69,7 @@ export default function WorksStep({ collapsed, toggleCategory, isInCart, toggleW
                       <Ionicons
                         name={active ? 'checkmark-circle' : 'add-circle-outline'}
                         size={22}
-                        color={active ? '#ffffff' : colors.tabActive}
+                        color={active ? '#ffffff' : colors.brand}
                       />
                     </Pressable>
                   );
@@ -94,24 +91,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   categoryHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 14, paddingVertical: 12,
   },
   categoryTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5,
   },
   workRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 12, paddingVertical: 10,
+    borderRadius: 10, borderWidth: 1,
   },
 });

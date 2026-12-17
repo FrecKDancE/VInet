@@ -17,7 +17,7 @@ export default function HeaderTitle({ title }) {
         {title}
       </Text>
       <LinearGradient
-        colors={['#F97316', '#EF4444']}
+        colors={['#F97316', colors.brand]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={styles.stripe}
@@ -27,18 +27,7 @@ export default function HeaderTitle({ title }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-  stripe: {
-    marginTop: 3,
-    width: '100%',
-    height: 3,
-    borderRadius: 2,
-  },
+  wrap: { alignItems: 'flex-start', justifyContent: 'center' },
+  title: { fontSize: 17, fontWeight: '700' },
+  stripe: { marginTop: 3, width: '100%', height: 3, borderRadius: 2 },
 });

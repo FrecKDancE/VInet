@@ -19,7 +19,7 @@ export default function CartStep({
       <View
         style={[
           styles.selectedDateBox,
-          { backgroundColor: colors.card, borderColor: colors.tabBarBorder },
+          { backgroundColor: colors.card, borderColor: colors.borderStrong },
         ]}
       >
         <Ionicons name="calendar-outline" size={18} color={colors.textSecondary} />
@@ -43,7 +43,7 @@ export default function CartStep({
               key={work.id}
               style={[
                 styles.cartRow,
-                { backgroundColor: colors.card, borderColor: colors.tabBarBorder },
+                { backgroundColor: colors.card, borderColor: colors.borderStrong },
               ]}
             >
               <View style={styles.cartTop}>
@@ -56,14 +56,14 @@ export default function CartStep({
                   </Text>
                 </View>
                 <Pressable onPress={() => removeFromCart(work.id)} hitSlop={6}>
-                  <Ionicons name="trash-outline" size={18} color="#ff453a" />
+                  <Ionicons name="trash-outline" size={18} color={colors.brand} />
                 </Pressable>
               </View>
 
               <View style={styles.cartControls}>
                 <Pressable
                   onPress={() => changeQty(work.id, -1)}
-                  style={[styles.qtyBtn, { borderColor: colors.tabBarBorder }]}
+                  style={[styles.qtyBtn, { borderColor: colors.borderStrong }]}
                   hitSlop={6}
                 >
                   <Ionicons name="remove" size={16} color={colors.text} />
@@ -78,8 +78,8 @@ export default function CartStep({
                   style={[
                     styles.qtyInput,
                     {
-                      backgroundColor: colors.background,
-                      borderColor: colors.tabBarBorder,
+                      backgroundColor: colors.cardElevated,
+                      borderColor: colors.borderStrong,
                       color: colors.text,
                     },
                   ]}
@@ -91,7 +91,7 @@ export default function CartStep({
 
                 <Pressable
                   onPress={() => changeQty(work.id, 1)}
-                  style={[styles.qtyBtn, { borderColor: colors.tabBarBorder }]}
+                  style={[styles.qtyBtn, { borderColor: colors.borderStrong }]}
                   hitSlop={6}
                 >
                   <Ionicons name="add" size={16} color={colors.text} />
@@ -106,8 +106,8 @@ export default function CartStep({
                     style={({ pressed }) => [
                       styles.presetChip,
                       {
-                        borderColor: colors.tabBarBorder,
-                        backgroundColor: colors.background,
+                        borderColor: colors.borderStrong,
+                        backgroundColor: colors.cardElevated,
                         opacity: pressed ? 0.7 : 1,
                       },
                     ]}
@@ -121,7 +121,7 @@ export default function CartStep({
 
               <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 6 }}>
                 Итого:{' '}
-                <Text style={{ color: colors.text, fontWeight: '700' }}>
+                <Text style={{ color: colors.brand, fontWeight: '700' }}>
                   {formatMoney(qtyNum * work.price)}
                 </Text>
               </Text>
@@ -133,11 +133,11 @@ export default function CartStep({
       <View
         style={[
           styles.preview,
-          { backgroundColor: colors.card, borderColor: colors.tabBarBorder },
+          { backgroundColor: colors.cardElevated, borderColor: colors.borderStrong },
         ]}
       >
         <Text style={{ color: colors.textSecondary }}>Итого</Text>
-        <Text style={{ color: colors.text, fontWeight: 'bold', fontSize: 18 }}>
+        <Text style={{ color: colors.brand, fontWeight: 'bold', fontSize: 18 }}>
           {formatMoney(cartTotal)}
         </Text>
       </View>
@@ -148,24 +148,23 @@ export default function CartStep({
 const styles = StyleSheet.create({
   selectedDateBox: {
     flexDirection: 'row', alignItems: 'center', marginTop: 12, padding: 12,
-    borderRadius: 12, borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12, borderWidth: 1,
   },
   selectedDateText: { marginLeft: 8, fontSize: 14, fontWeight: '600' },
   modalLabel: { fontSize: 13, marginBottom: 6, marginTop: 12 },
   cartRow: {
     paddingHorizontal: 12, paddingVertical: 10,
-    borderRadius: 10, borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10, borderWidth: 1,
   },
   cartTop: { flexDirection: 'row', alignItems: 'center' },
   cartControls: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   qtyBtn: {
     width: 32, height: 32, borderRadius: 8,
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1,
   },
   qtyInput: {
     minWidth: 84, height: 36, borderRadius: 8,
-    borderWidth: StyleSheet.hairlineWidth, marginHorizontal: 6,
+    borderWidth: 1, marginHorizontal: 6,
     textAlign: 'center', textAlignVertical: 'center',
     paddingVertical: 0, paddingHorizontal: 8,
     fontSize: 15, fontWeight: '600', includeFontPadding: false,
@@ -174,11 +173,11 @@ const styles = StyleSheet.create({
   presetRow: { flexDirection: 'row', gap: 6, marginTop: 8 },
   presetChip: {
     paddingHorizontal: 10, paddingVertical: 6,
-    borderRadius: 8, borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8, borderWidth: 1,
   },
   preview: {
     marginTop: 16, padding: 12, borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    borderWidth: 1, flexDirection: 'row',
+    justifyContent: 'space-between', alignItems: 'center',
   },
 });

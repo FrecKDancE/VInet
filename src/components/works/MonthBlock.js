@@ -25,7 +25,7 @@ export default function MonthBlock({
           },
         ]}
       >
-        <View style={[styles.stripe, { backgroundColor: colors.tabActive }]} />
+        <View style={[styles.stripe, { backgroundColor: colors.brand }]} />
         <View style={styles.headerBody}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.monthTitle, { color: colors.text }]}>
@@ -38,15 +38,15 @@ export default function MonthBlock({
             )}
           </View>
           <View style={styles.right}>
-            <View style={[styles.countPill, { backgroundColor: colors.tabActive + '22' }]}>
-              <Text style={[styles.countText, { color: colors.tabActive }]}>
+            <View style={[styles.countPill, { backgroundColor: colors.brandSoft }]}>
+              <Text style={[styles.countText, { color: colors.brand }]}>
                 {items.length}
               </Text>
             </View>
             <Ionicons
               name={isOpen ? 'chevron-up' : 'chevron-down'}
               size={20}
-              color={colors.textSecondary}
+              color={isOpen ? colors.brand : colors.textSecondary}
             />
           </View>
         </View>
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   monthHeader: {
     flexDirection: 'row',
     borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -94,8 +94,11 @@ const styles = StyleSheet.create({
   },
   stripe: { width: 4 },
   headerBody: {
-    flex: 1, flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 14, paddingVertical: 14,
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
   },
   monthTitle: { fontSize: 17, fontWeight: '700' },
   monthSum: { fontSize: 13, marginTop: 2, fontWeight: '500' },

@@ -156,7 +156,12 @@ export default function AddWorkModal({
                   onPress={goBack}
                   style={({ pressed }) => [
                     styles.modalBtn,
-                    { backgroundColor: colors.card, borderColor: colors.tabBarBorder, borderWidth: StyleSheet.hairlineWidth, opacity: pressed ? 0.8 : 1 },
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.borderStrong,
+                      borderWidth: 1,
+                      opacity: pressed ? 0.8 : 1,
+                    },
                   ]}
                 >
                   <Text style={{ color: colors.text, fontWeight: '600' }}>
@@ -167,7 +172,7 @@ export default function AddWorkModal({
                   onPress={nextOnPress}
                   style={({ pressed }) => [
                     styles.modalBtn,
-                    { backgroundColor: colors.tabActive, opacity: pressed ? 0.85 : 1 },
+                    { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 },
                   ]}
                 >
                   <Text style={{ color: '#ffffff', fontWeight: '600' }}>{nextLabel}</Text>
@@ -189,5 +194,8 @@ const styles = StyleSheet.create({
   backBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   modalTitle: { fontSize: 18, fontWeight: 'bold' },
   modalActions: { flexDirection: 'row', marginTop: 12, gap: 8 },
-  modalBtn: { flex: 1, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  modalBtn: {
+    flex: 1, height: 48, borderRadius: 12,
+    alignItems: 'center', justifyContent: 'center',
+  },
 });

@@ -15,7 +15,7 @@ export default function DateGroup({ dateStr, items, isOpen, onToggle, onRemove }
         <View
           style={[
             styles.marker,
-            { backgroundColor: isOpen ? colors.tabActive : colors.textSecondary },
+            { backgroundColor: isOpen ? colors.brand : colors.textSecondary },
           ]}
         />
       </View>
@@ -28,7 +28,7 @@ export default function DateGroup({ dateStr, items, isOpen, onToggle, onRemove }
           <View
             style={[
               styles.dateChip,
-              { backgroundColor: colors.card, borderColor: colors.tabBarBorder },
+              { backgroundColor: colors.card, borderColor: colors.borderStrong },
             ]}
           >
             <Text style={[styles.dateText, { color: colors.text }]}>
@@ -37,18 +37,28 @@ export default function DateGroup({ dateStr, items, isOpen, onToggle, onRemove }
           </View>
 
           <View style={styles.headerRight}>
-            <Text style={[styles.daySum, { color: colors.textSecondary }]}>
-              {formatMoney(dayTotal)}
-            </Text>
-            <View style={styles.countPill}>
-              <Text style={[styles.countText, { color: colors.textSecondary }]}>
+            <View style={[styles.daySumChip, { backgroundColor: colors.brand }]}>
+              <Ionicons name="wallet-outline" size={13} color="#ffffff" />
+              <Text style={styles.daySum} numberOfLines={1}>
+                {formatMoney(dayTotal)}
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.countPill,
+                { backgroundColor: colors.card, borderColor: colors.borderStrong },
+              ]}
+            >
+              <Text style={[styles.countText, { color: colors.text }]}>
                 {items.length}
               </Text>
             </View>
+
             <Ionicons
               name={isOpen ? 'chevron-up' : 'chevron-down'}
               size={18}
-              color={colors.textSecondary}
+              color={isOpen ? colors.brand : colors.textSecondary}
             />
           </View>
         </Pressable>
@@ -67,28 +77,62 @@ const styles = StyleSheet.create({
   timeline: { width: 20, alignItems: 'center', marginRight: 8 },
   line: { position: 'absolute', top: 0, bottom: -4, width: 2, borderRadius: 1 },
   marker: {
-    width: 10, height: 10, borderRadius: 5, marginTop: 10,
-    borderWidth: 2, borderColor: '#ffffff',
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginTop: 14,
+    borderWidth: 2,
+    borderColor: '#ffffff',
   },
   content: { flex: 1 },
   header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 6, paddingRight: 2, marginBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    paddingRight: 2,
+    marginBottom: 6,
   },
   dateChip: {
-    paddingHorizontal: 10, paddingVertical: 4,
-    borderRadius: 999, borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   dateText: {
-    fontSize: 12, fontWeight: '700',
-    textTransform: 'uppercase', letterSpacing: 0.4,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  daySum: { fontSize: 13, fontWeight: '700' },
-  countPill: {
-    minWidth: 22, height: 22, paddingHorizontal: 6,
-    borderRadius: 11, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(128,128,128,0.15)',
+  daySumChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    minWidth: 92,
   },
-  countText: { fontSize: 12, fontWeight: '700' },
+  daySum: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#ffffff',
+    textAlign: 'center',
+  },
+  countPill: {
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 7,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  countText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
 });
