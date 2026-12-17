@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
   stripe: {
     marginTop: 3,
-    width: 64,
+    width: '100%',
     height: 3,
     borderRadius: 2,
   },
